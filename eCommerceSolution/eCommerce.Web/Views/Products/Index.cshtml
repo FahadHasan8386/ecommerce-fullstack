@@ -1,0 +1,90 @@
+﻿@model IEnumerable<eCommerce.Application.DTOs.ProductDto>
+@{
+    ViewData["Title"] = "Products";
+}
+
+<div class="container py-4">
+    <div class="row">
+        <!-- Sidebar with filters -->
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Categories</h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group">
+                        <a href="/Products" class="list-group-item list-group-item-action @(ViewBag.CurrentCategoryId == null ? "active" : "")">
+                            All Products
+                        </a>
+                        @foreach (var category in ViewBag.Categories)
+                        {
+                            <a href="/Products?categoryId=@category.Id"
+                                   class="list-group-item list-group-item-action @(ViewBag.CurrentCategoryId == category.Id ? "active" : "")">
+                                @category.Name
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Products Grid -->
+        <div class="col-md-9">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>Our Products</h2>
+                <div class="dropdown">
+                    <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                        Sort by
+                    </button>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="#" data-sort="name">Name</a></li>
+                        <li><a class="dropdown-item" href="#" data-sort="price-asc">Price: Low to High</a></li>
+                        <li><a class="dropdown-item" href="#" data-sort="price-desc">Price: High to Low</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="row">
+                @foreach (var product in Model)
+                {
+                    <div class="col-md-6 col-lg-4 mb-4">
+                        <div class="product-card">
+                            <img src="@(product.ImageUrl ?? "/images/placeholder.png")" class="product-image" alt="@product.Name">
+                            <div class="product-info">
+                                <h5 class="product-title">@product.Name</h5>
+                                <p class="product-description text-muted small">@(product.Description.Length > 100 ? product.Description.Substring(0, 100) + "..." : product.Description)</p>
+                                <div class="product-price">$@product.Price.ToString("F2")</div>
+                                <div class="d-grid gap-2">
+                                    <a href="/Products/Details/@product.Id" class="btn btn-outline-primary">View Details</a>
+                                    <button class="btn btn-primary add-to-cart-btn" data-product-id="@product.Id">
+                                        <i class="fas fa-shopping-cart"></i> Add to Cart
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+            
+            @if (!Model.Any())
+            {
+                <div class="alert alert-info text-center">
+                    <i class="fas fa-info-circle"></i> No products found in this category.
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Sorting functionality
+        $('.dropdown-menu a').click(function(e) {
+            e.preventDefault();
+            const sortBy = $(this).data('sort');
+            const currentUrl = new URL(window.location.href);
+            currentUrl.searchParams.set('sort', sortBy);
+            window.location.href = currentUrl.toString();
+        });
+    </script>
+}

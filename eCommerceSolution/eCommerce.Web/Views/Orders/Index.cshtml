@@ -1,0 +1,82 @@
+﻿@model IEnumerable<eCommerce.Application.DTOs.OrderDto>
+@{
+    ViewData["Title"] = "My Orders";
+}
+
+<div class="container py-4">
+    <h2 class="mb-4">My Orders</h2>
+    
+    @if (Model != null && Model.Any())
+    {
+        <div class="row">
+            @foreach (var order in Model)
+            {
+                <div class="col-12 mb-4">
+                    <div class="card">
+                        <div class="card-header bg-primary text-white">
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <strong>Order #:</strong> @order.OrderNumber
+                                </div>
+                                <div class="col-md-3">
+                                    <strong>Date:</strong> @order.OrderDate.ToString("MM/dd/yyyy")
+                                </div>
+                                <div class="col-md-3">
+                                    <strong>Total:</strong> $@order.TotalAmount.ToString("F2")
+                                </div>
+                                <div class="col-md-3">
+                                    <strong>Status:</strong>
+                                    <span class="badge bg-@(order.Status == Domain.Enums.OrderStatus.Delivered ? "success" :
+                                                                                                                                            order.Status == Domain.Enums.OrderStatus.Cancelled ? "danger" : "warning")">
+                                        @order.Status
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th>Product</th>
+                                            <th>Quantity</th>
+                                            <th>Unit Price</th>
+                                            <th>Total</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var item in order.Items)
+                                        {
+                                            <tr>
+                                                <td>@item.ProductName</td>
+                                                <td>@item.Quantity</td>
+                                                <td>$@item.UnitPrice.ToString("F2")</td>
+                                                <td>$@item.TotalPrice.ToString("F2")</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                            
+                            @if (order.Status == Domain.Enums.OrderStatus.Pending)
+                            {
+                                <form asp-action="CancelOrder" asp-route-id="@order.Id" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Cancel this order?')">
+                                        Cancel Order
+                                    </button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i> You haven't placed any orders yet.
+            <a href="/Products" class="alert-link">Start shopping!</a>
+        </div>
+    }
+</div>

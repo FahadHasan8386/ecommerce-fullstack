@@ -1,0 +1,123 @@
+﻿@model eCommerce.Application.DTOs.CheckoutViewModel
+@{
+    ViewData["Title"] = "Checkout";
+}
+
+<div class="container py-4">
+    <h2 class="mb-4">Checkout</h2>
+    
+    <div class="row">
+        <div class="col-md-7">
+            <div class="checkout-form">
+                <h4>Shipping Information</h4>
+                <hr>
+                
+                <form asp-action="PlaceOrder" method="post" class="needs-validation" novalidate>
+                    <div class="mb-3">
+                        <label for="addressId" class="form-label">Select Shipping Address</label>
+                        <select asp-for="SelectedAddressId" class="form-select" required>
+                            <option value="">Choose an address...</option>
+                            @foreach (var address in Model.Addresses)
+                            {
+                                <option value="@address.Id" selected="@address.IsDefault">
+                                    @address.AddressLine1, @address.City, @address.State @address.PostalCode
+                                </option>
+                            }
+                        </select>
+                        <div class="invalid-feedback">Please select a shipping address.</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Add New Address</label>
+                        <a href="/Account/Addresses" class="btn btn-outline-primary btn-sm">Add New Address</a>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Payment Method</label>
+                        <div class="form-check">
+                            <input asp-for="PaymentMethod" type="radio" value="0" class="form-check-input" id="creditCard" checked>
+                                <label class="form-check-label" for="creditCard">Credit Card</label>
+                            </div>
+                            <div class="form-check">
+                                <input asp-for="PaymentMethod" type="radio" value="1" class="form-check-input" id="debitCard">
+                                    <label class="form-check-label" for="debitCard">Debit Card</label>
+                                </div>
+                                <div class="form-check">
+                                    <input asp-for="PaymentMethod" type="radio" value="2" class="form-check-input" id="paypal">
+                                        <label class="form-check-label" for="paypal">PayPal</label>
+                                    </div>
+                                </div>
+                    
+                                <div id="creditCardInfo" class="card-info">
+                                    <div class="mb-3">
+                                        <label for="cardNumber" class="form-label">Card Number</label>
+                                        <input type="text" class="form-control" id="cardNumber" placeholder="1234 5678 9012 3456">
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label for="expiryDate" class="form-label">Expiry Date</label>
+                                            <input type="text" class="form-control" id="expiryDate" placeholder="MM/YY">
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label for="cvv" class="form-label">CVV</label>
+                                            <input type="text" class="form-control" id="cvv" placeholder="123">
+                                        </div>
+                                    </div>
+                                </div>
+                    
+                                <button type="submit" class="btn btn-primary w-100">Place Order</button>
+                            </form>
+                        </div>
+                    </div>
+        
+                    <div class="col-md-5">
+                        <div class="order-summary">
+                            <h4>Order Summary</h4>
+                            <div class="summary-row">
+                                <span>Subtotal:</span>
+                                <span>$@Model.CartTotal.ToString("F2")</span>
+                            </div>
+                            <div class="summary-row">
+                                <span>Shipping:</span>
+                                <span>$10.00</span>
+                            </div>
+                            <div class="summary-row">
+                                <span>Tax (10%):</span>
+                                <span>$@((Model.CartTotal * 0.1m).ToString("F2"))</span>
+                            </div>
+                            <div class="summary-row summary-total">
+                                <strong>Total:</strong>
+                                <strong>$@((Model.CartTotal + 10 + (Model.CartTotal * 0.1m)).ToString("F2"))</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            @section Scripts {
+                <script>
+                    // Toggle credit card info based on payment method
+                    $('input[name="PaymentMethod"]').change(function() {
+                        if ($(this).val() == '2') { // PayPal
+                            $('#creditCardInfo').hide();
+                        } else {
+                            $('#creditCardInfo').show();
+                        }
+                    });
+        
+                    // Form validation
+                    (function() {
+                        'use strict';
+                        const forms = document.querySelectorAll('.needs-validation');
+                        Array.from(forms).forEach(form => {
+                            form.addEventListener('submit', event => {
+                                if (!form.checkValidity()) {
+                                    event.preventDefault();
+                                    event.stopPropagation();
+                                }
+                                form.classList.add('was-validated');
+                            }, false);
+                        });
+                    })();
+                </script>
+            }
